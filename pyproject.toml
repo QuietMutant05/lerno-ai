@@ -1,0 +1,11 @@
+[project]
+name = "lerno-ai"
+version = "0.1.0"
+description = "Grounded AI tutor: hybrid retrieval, cited answers with automatic verification, safe Manim animations"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
