@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lerno.ai · an AI tutor that shows its sources · Sahil Kulhari</title>
+<meta name="description" content="An AI tutor that cites a source for every sentence, checks its own answers for made-up facts, and scans its generated animation code before running it.">
+<link rel="stylesheet" href="/static/macui.css">
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23bf5af2'/%3E%3Cpath d='M9 9v14h14' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<nav class="menubar">
+  <svg class="glyph" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#bf5af2"/><path d="M9 9v14h14" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span class="app">Lerno.ai</span>
+  <button class="m" data-open="w-about">About</button>
+  <button class="m" data-open="w-how">How it works</button>
+  <button class="m" data-open="w-live">Live answers</button>
+  <a class="m" href="https://github.com/QuietMutant05/lerno-ai" target="_blank" rel="noopener">GitHub</a>
+  <div class="right"><span id="clock"></span></div>
+</nav>
+
+<main class="desk-wrap">
+  <header class="hero">
+    <div>
+      <h1>An AI tutor that shows its sources, and checks itself.</h1>
+      <p>Every sentence Lerno writes must point to the text it came from. Code checks each one, catches made-up facts and numbers, and sends the answer back to be fixed. Its animation code is scanned before anything runs.</p>
+    </div>
+    <div class="cta">
+      <button class="btn primary" onclick="document.getElementById('q').focus()">Ask a question</button>
+      <button class="btn" onclick="document.getElementById('w-check').scrollIntoView({behavior:'smooth'})">Try the fact checker</button>
+    </div>
+  </header>
+
+  <section class="desk">
+    <article class="w l" id="w-ask">
+      <h3><span class="ico" style="background:#bf5af2">?</span>Ask Lerno</h3>
+      <div class="body">
+        <div class="search"><span>⌕</span><input id="q" maxlength="300" placeholder="Ask about any machine learning idea" value="Why can a large learning rate make gradient descent diverge?"></div>
+        <div class="spread"><div class="seg" id="srcSeg"><button class="on" data-k="wikipedia">Wikipedia</button><button data-k="notes">Sample notes</button></div><button class="btn primary small" id="askBtn">Ask</button></div>
+        <div class="chips" id="qChips"></div>
+        <div id="askOut" class="scroll" style="flex:1"></div>
+      </div>
+    </article>
+
+    <article class="w l" id="w-src">
+      <h3><span class="ico" style="background:#0a84ff">❏</span>Sources it found</h3>
+      <div class="body">
+        <div class="faint">Two searches vote: one matches exact words, one matches overall meaning. Their ranks are combined.</div>
+        <div id="srcOut" class="scroll" style="flex:1"><div class="empty">Ask a question to see where the answer would come from.</div></div>
+      </div>
+    </article>
+
+    <article class="w s">
+      <h3><span class="ico" style="background:#30b158">◉</span>Status</h3>
+      <div class="body"><div class="kv" id="statusKv"></div></div>
+    </article>
+    <article class="w s">
+      <h3><span class="ico" style="background:#ff9f0a">◔</span>Last check</h3>
+      <div class="body" id="scoreBox" style="align-items:center"><div class="empty">Run the fact checker below.</div></div>
+    </article>
+    <article class="w s">
+      <h3><span class="ico" style="background:#5e5ce6">⇣</span>The pipeline</h3>
+      <div class="body"><ol class="mini" id="pipe">
+        <li>Find sources</li><li>Write, citing each sentence</li><li>Check every sentence</li><li>Fix what failed, once</li><li>Show what's still unsure</li>
+      </ol></div>
+    </article>
+
+    <article class="w xl" id="w-check">
+      <h3><span class="ico" style="background:#ff453a">✓</span>Fact checker: is every sentence backed by its source?</h3>
+      <div class="body">
+        <div class="spread" style="flex-wrap:wrap;gap:8px">
+          <div class="seg" id="exSeg"></div>
+          <label class="faint thr">Needs <b id="thrV">60%</b> of its words in the source <input type="range" id="thr" min="30" max="90" step="5" value="60"></label>
+        </div>
+        <div class="checker">
+          <div><div class="lbl">Sources</div><div id="srcEdit"></div></div>
+          <div><div class="lbl">Answer, one sentence per line. Tap a number to cite that source.</div><div id="sentEdit"></div>
+            <div class="row" style="margin-top:6px"><button class="btn small" id="addSent">Add a sentence</button><button class="btn primary" id="checkBtn">Check the answer</button></div>
+          </div>
+        </div>
+        <div id="checkOut"></div>
+      </div>
+    </article>
+
+    <article class="w l" id="w-safe">
+      <h3><span class="ico" style="background:#30b158">🔒︎</span>Code safety scanner</h3>
+      <div class="body">
+        <div class="faint">Lerno writes Python animation code (Manim). It is read, never run, and blocked if it could touch files, the network or the system.</div>
+        <div class="chips" id="codeChips"></div>
+        <textarea id="code" class="field mono" rows="9" spellcheck="false" maxlength="20000"></textarea>
+        <div class="row"><button class="btn primary" id="scanBtn">Scan the code</button><span id="lock" class="lock"></span></div>
+        <div id="safeOut" class="scroll" style="flex:1"></div>
+      </div>
+    </article>
+
+    <article class="w l">
+      <h3><span class="ico" style="background:#ff9f0a">!</span>What the checks catch, and what they don't</h3>
+      <div class="body list" style="font-size:13px">
+        <div><b>Made-up numbers.</b> Any number not in the cited text fails, even if the rest of the sentence is right.</div>
+        <div><b>Facts from nowhere.</b> A sentence that states something must cite a source. "Let's look at an example" doesn't need one.</div>
+        <div><b>Fake citations.</b> Citing a source the tutor was never given fails.</div>
+        <div><b>Claims the source doesn't support.</b> Too few of the sentence's words appear in what it cites.</div>
+        <div><b>Not yet:</b> subtle rewording that changes the meaning while reusing the source's words. The next step is an entailment model that reads both and judges.</div>
+        <div><b>Tested offline.</b> 25 automatic tests run on every push with a stand-in model, so no API key or money is needed to check the logic.</div>
+      </div>
+    </article>
+  </section>
+
+  <section class="section">
+    <h2>Why I built it, and who it's for</h2>
+    <div class="cards">
+      <div class="card"><h4>Why</h4><p>Students already learn from chatbots, and chatbots state wrong facts with full confidence. A student can't tell which sentence is invented. I first built Lerno at a hackathon; this rebuild fixes the two things that break AI tutors: made-up facts and unsafe generated code.</p></div>
+      <div class="card"><h4>Who it helps</h4><p>Students get answers they can check in one tap. Teachers and coaching institutes can point it at their own notes so it answers only from the syllabus. Edtech teams get a drop-in "cite and verify" layer for any model.</p></div>
+      <div class="card"><h4>Impact</h4><p>Trust you can see: every sentence shows its source, and anything unsupported is flagged instead of hidden. Answering only from a school's own material also keeps the tutor on syllabus, and the safety scanner makes AI-written animations safe to render.</p></div>
+    </div>
+  </section>
+  <footer class="foot">Built by Sahil Kulhari · Sources: Wikipedia (CC BY-SA) and the sample notes in the repo · Answers by Claude when live answers are on</footer>
+</main>
+
+<div class="veil" id="w-how"><div class="win"><div class="tb"><div class="dots"><i></i><i></i><i></i></div><div class="t">How it works</div></div><div class="wb">
+  <h2>From a question to an answer you can check</h2>
+  <ol class="steps">
+    <li><div><b>Find sources.</b> Search Wikipedia (or a folder of your own notes), cut articles into short passages that keep their section heading.</div></li>
+    <li><div><b>Rank passages two ways.</b> BM25 rewards exact words, TF-IDF similarity rewards overall meaning, and reciprocal-rank fusion combines them. The top 6 go to the model, numbered.</div></li>
+    <li><div><b>Write with citations as data.</b> Claude must return structured output: a list of sentences, each with the ids of the passages behind it.</div></li>
+    <li><div><b>Check every sentence.</b> Real ids only, a citation for every factual sentence, at least 60% of its words in the cited text, every number present.</div></li>
+    <li><div><b>Repair once.</b> If anything fails, the exact problems go back to the model for one fix. Whatever still fails is shown to the student as unsupported.</div></li>
+    <li><div><b>Animations.</b> The model writes a Manim scene; a syntax-tree scan blocks imports outside a short allowlist, eval and exec, file and network access and dunder tricks, before anything is rendered.</div></li>
+  </ol>
+</div></div></div>
+
+<div class="veil" id="w-live"><div class="win"><div class="tb"><div class="dots"><i></i><i></i><i></i></div><div class="t">Live answers</div></div><div class="wb">
+  <h2>Live answers need a Claude API key on the server</h2>
+  <p>Finding sources, the fact checker and the code scanner run right here for free. Writing an answer calls Claude, which costs money per question, so that part is switched on only when the site's owner adds an API key.</p>
+  <p id="liveState"></p>
+  <h4>Run it yourself</h4>
+  <p>Clone the repo, sign in once with <code>ant auth login</code> or set <code>ANTHROPIC_API_KEY</code>, then run <code>make web</code>. On a Hugging Face Space, add the key as a secret. Each visitor gets at most 15 live answers an hour, to keep the bill small.</p>
+</div></div></div>
+
+<div class="veil" id="w-about"><div class="win"><div class="tb"><div class="dots"><i></i><i></i><i></i></div><div class="t">About this project</div></div><div class="wb">
+  <h2>Lerno.ai</h2>
+  <p>Built by Sahil Kulhari, B.Tech CSE (AI and ML), Manipal University Jaipur. It started as a hackathon project and was rebuilt to be trustworthy.</p>
+  <p><b>Stack:</b> Python, FastAPI, Pydantic structured outputs, the Anthropic SDK, scikit-learn (TF-IDF), a hand-written BM25, Python's ast module for the safety scan. Tests run on every push with GitHub Actions.</p>
+  <p><a href="https://github.com/QuietMutant05/lerno-ai" target="_blank" rel="noopener">Source code on GitHub</a></p>
+</div></div></div>
+
+<div class="toasts" id="toasts"></div>
+<script src="/static/macui.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

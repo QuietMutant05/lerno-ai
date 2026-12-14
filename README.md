@@ -4,6 +4,20 @@ Ask a question, get a short lesson or an animation, and see exactly which source
 
 This is a rebuild of the hackathon version of Lerno (RAG over Wikipedia with LangChain, LLM-written Manim scripts, a chatbot). The rebuild focuses on the two things that break AI tutors in practice: made-up facts and unsafe generated code.
 
+## Try it in the browser
+
+`make web` starts a Mac-style website on http://localhost:7860 (the `Dockerfile` runs the same thing as a Hugging Face Docker Space):
+
+- **Ask Lerno:** type a question and see which Wikipedia passages (or sample notes) it would answer from, with how the exact-word search and the meaning search each ranked them. With Claude access on the server, it then writes the answer with a source number on every sentence and flags anything unsupported.
+- **Fact checker:** edit a source and an answer, tap which source each sentence cites, and watch the four grounding rules pass or flag each sentence. Examples include a made-up number and facts with no citation.
+- **Code safety scanner:** paste Manim code and see the exact lines that would be blocked before rendering.
+
+Everything except writing answers runs free with no API key. Live answers turn on when `ANTHROPIC_API_KEY` is set, and each visitor is limited to 15 an hour to keep the bill small.
+
+### Why it matters
+
+Students already learn from chatbots that state wrong facts with full confidence. Lerno makes every sentence checkable: students see the source, teachers can point it at their own notes so it stays on syllabus, and edtech teams get a "cite and verify" layer they can put in front of any model.
+
 ## What it does
 
 | Endpoint | Input | Output |
@@ -45,7 +59,7 @@ concept ─► Claude writes a Manim scene ─► AST safety check (never execut
 
 ## Tests (run offline, no API key)
 
-21 tests cover chunking, retrieval quality on a small sample corpus, every grounding rule, every safety rule, the repair loops for answers, lessons and animations (with a fake model), the API, and the exact request sent to the Claude API (checked against a mock HTTP transport).
+25 tests cover chunking, retrieval quality on a small sample corpus, every grounding rule, every safety rule, the repair loops for answers, lessons and animations (with a fake model), the API, the website, and the exact request sent to the Claude API (checked against a mock HTTP transport).
 
 ```bash
 make install
@@ -82,6 +96,7 @@ To render an animation, install Manim separately, save the returned `code` to a 
 | `src/lerno/manim_safety.py` | Static safety check for generated Manim code |
 | `src/lerno/tutor.py` | The pipeline: retrieve, generate, verify, repair |
 | `src/lerno/api.py` | FastAPI service |
+| `web/` | The Mac-style website: `server.py` (FastAPI) and `static/` (HTML, CSS, JavaScript, no outside assets) |
 | `scripts/ask.py` | Command-line demo |
 | `sample_corpus/` | Three short notes used by the tests and `make serve-local` |
 | `tests/` | Offline tests, run by GitHub Actions on every push |
