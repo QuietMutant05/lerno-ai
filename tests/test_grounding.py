@@ -28,3 +28,11 @@ def test_flags_unknown_citation_missing_citation_wrong_number_and_made_up_claim(
 
 def test_transition_sentence_without_facts_needs_no_citation():
     assert check_sentences([CitedSentence(text="Let us see how.", citations=[])], CHUNKS).grounded_ratio == 1.0
+
+
+def test_sentence_with_only_a_number_is_checked_not_crashed():
+    found = CitedSentence(text="Often 512.", citations=[0])
+    missing = CitedSentence(text="Which 1024", citations=[0])
+    rep = check_sentences([found, missing], CHUNKS)
+    assert rep.checks[0].ok
+    assert not rep.checks[1].ok and any("1024" in p for p in rep.checks[1].problems)

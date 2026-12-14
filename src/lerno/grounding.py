@@ -67,7 +67,8 @@ def check_sentences(sentences: list[CitedSentence], chunks: list[Chunk], min_sup
         if not s.citations:
             problems.append("states content but cites no source")
         src_words = {_stem(t) for t in tokenize(cited)}
-        support = len(words & src_words) / len(words)
+        # A sentence that is only a number has no content words: the number check below judges it.
+        support = len(words & src_words) / len(words) if words else 1.0
         if s.citations and support < min_support:
             problems.append(f"low support in cited text ({support:.0%} of content words found)")
         missing_nums = [n for n in _NUM.findall(s.text) if n.rstrip(".,") not in cited]
